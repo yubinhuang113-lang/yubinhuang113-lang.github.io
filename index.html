@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>文化小吃部 - 線上點餐系統</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Microsoft JhengHei", Arial, sans-serif;
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            min-height: 100vh;
+        }
+
+        .banner {
+            width: 100%;
+            height: 300px;
+            background: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url('banner.png') center/cover;
+            background-color: #d35400;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .banner-content h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+
+        .header-info {
+            background: white;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .header-info-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .info-item svg {
+            width: 24px;
+            height: 24px;
+            fill: #e74c3c;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .menu-item {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .menu-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .menu-image {
+            width: 100%;
+            height: 250px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .menu-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .menu-content {
+            padding: 20px;
+        }
+
+        .menu-content h3 {
+            color: #2c3e50;
+            font-size: 1.5em;
+            margin-bottom: 10px;
+        }
+
+        .menu-content p {
+            color: #7f8c8d;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .price-order {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .price {
+            font-size: 1.8em;
+            color: #e74c3c;
+            font-weight: bold;
+        }
+
+        .quantity-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: background 0.3s ease;
+        }
+
+        .btn:hover {
+            background: #2980b9;
+        }
+
+        .btn-add {
+            background: #27ae60;
+        }
+
+        .btn-add:hover {
+            background: #229954;
+        }
+
+        .quantity {
+            font-size: 1.2em;
+            font-weight: bold;
+            min-width: 30px;
+            text-align: center;
+        }
+
+        .cart {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            box-shadow: 0 -5px 20px rgba(0,0,0,0.1);
+            padding: 20px;
+            transform: translateY(100%);
+            transition: transform 0.3s ease;
+        }
+
+        .cart.active {
+            transform: translateY(0);
+        }
+
+        .cart-header {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .cart-items {
+            max-width: 1200px;
+            margin: 0 auto;
+            max-height: 200px;
+            overflow-y: auto;
+            margin-bottom: 15px;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #ecf0f1;
+        }
+
+        .cart-footer {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .cart-toggle {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1.1em;
+            box-shadow: 0 5px 20px rgba(231, 76, 60, 0.4);
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .cart-toggle:hover {
+            background: #c0392b;
+            transform: scale(1.05);
+        }
+
+        .badge {
+            background: white;
+            color: #e74c3c;
+            border-radius: 50%;
+            padding: 2px 8px;
+            font-size: 0.9em;
+            margin-left: 8px;
+        }
+
+        .btn-checkout {
+            background: #e74c3c;
+            font-size: 1.1em;
+            padding: 12px 30px;
+        }
+
+        .btn-checkout:hover {
+            background: #c0392b;
+        }
+
+        @media (max-width: 768px) {
+            .banner-content h1 {
+                font-size: 2em;
+            }
+
+            .menu-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="banner">
+        <div class="banner-content">
+            <h1>文化小吃部</h1>
+        </div>
+    </div>
+
+    <div class="header-info">
+        <div class="header-info-content">
+            <div class="info-item">
+                <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+                <span>地址：臺北市11114陽明山華岡路55號</span>
+            </div>
+            <div class="info-item">
+                <svg viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+                <span>電話：02-2333-4445</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <h2 style="text-align: center; margin-bottom: 30px; color: #2c3e50; font-size: 2em;">精選餐點</h2>
+        <div class="menu-grid" id="menuGrid"></div>
+    </div>
+
+    <button class="cart-toggle" onclick="toggleCart()">
+        🛒 購物車 <span class="badge" id="cartCount">0</span>
+    </button>
+
+    <div class="cart" id="cart">
+        <div class="cart-header">
+            <h3>您的訂單</h3>
+            <button class="btn" onclick="toggleCart()">關閉</button>
+        </div>
+        <div class="cart-items" id="cartItems"></div>
+        <div class="cart-footer">
+            <div>
+                <strong>總計：</strong>
+                <span class="price" id="totalPrice">NT$0</span>
+            </div>
+            <button class="btn btn-checkout" onclick="checkout()">結帳</button>
+        </div>
+    </div>
+
+    <script>
+        const menuData = [
+            {
+                id: 1,
+                name: "牛肉麵",
+                description: "川味牛肉五塊加上刀切麵",
+                price: 120,
+                image: "beef-noodle.jpg"
+            },
+            {
+                id: 2,
+                name: "牛肉蛋炒飯",
+                description: "特製黑胡椒牛肩肉炒飯",
+                price: 90,
+                image: "beef-rice.jpg"
+            },
+            {
+                id: 3,
+                name: "台南滷肉飯",
+                description: "傳統台式滷肉飯加上黃瓜片",
+                price: 50,
+                image: "braised-rice.jpg"
+            },
+            {
+                id: 4,
+                name: "頂級陽春麵",
+                description: "簡單美味的陽春麵加上一顆龅魚",
+                price: 60,
+                image: "plain-noodle.jpg"
+            },
+            {
+                id: 5,
+                name: "功夫麵",
+                description: "用魚肉製作的麵條加上精燉的豬骨湯",
+                price: 60,
+                image: "kungfu-noodle.jpg"
+            }
+        ];
+
+        let cart = {};
+
+        function renderMenu() {
+            const menuGrid = document.getElementById('menuGrid');
+            menuGrid.innerHTML = menuData.map(item => `
+                <div class="menu-item">
+                    <div class="menu-image">
+                        <img src="${item.image}" alt="${item.name}" onerror="this.parentElement.innerHTML='<span style=\'color:white;padding:20px\'>${item.image}<br>圖片位置</span>'">
+                    </div>
+                    <div class="menu-content">
+                        <h3>${item.name}</h3>
+                        <p>${item.description}</p>
+                        <div class="price-order">
+                            <div class="price">NT${item.price}</div>
+                            <div class="quantity-control">
+                                <button class="btn" onclick="updateQuantity(${item.id}, -1)">-</button>
+                                <span class="quantity" id="qty-${item.id}">0</span>
+                                <button class="btn btn-add" onclick="updateQuantity(${item.id}, 1)">+</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateQuantity(id, change) {
+            if (!cart[id]) {
+                cart[id] = { ...menuData.find(item => item.id === id), quantity: 0 };
+            }
+            cart[id].quantity += change;
+            if (cart[id].quantity <= 0) {
+                delete cart[id];
+            }
+            document.getElementById(`qty-${id}`).textContent = cart[id] ? cart[id].quantity : 0;
+            updateCart();
+        }
+
+        function updateCart() {
+            const cartItems = document.getElementById('cartItems');
+            const cartCount = document.getElementById('cartCount');
+            const totalPrice = document.getElementById('totalPrice');
+
+            const items = Object.values(cart);
+            const total = items.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            const count = items.reduce((sum, item) => sum + item.quantity, 0);
+
+            cartCount.textContent = count;
+            totalPrice.textContent = `NT$${total}`;
+
+            if (items.length === 0) {
+                cartItems.innerHTML = '<p style="text-align: center; color: #7f8c8d;">購物車是空的</p>';
+            } else {
+                cartItems.innerHTML = items.map(item => `
+                    <div class="cart-item">
+                        <span>${item.name} x ${item.quantity}</span>
+                        <span>NT$${item.price * item.quantity}</span>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function toggleCart() {
+            document.getElementById('cart').classList.toggle('active');
+        }
+
+        function checkout() {
+            const items = Object.values(cart);
+            if (items.length === 0) {
+                alert('購物車是空的！');
+                return;
+            }
+
+            const orderSummary = items.map(item => 
+                `${item.name} x ${item.quantity} = NT$${item.price * item.quantity}`
+            ).join('\n');
+            const total = items.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+
+            alert(`訂單確認：\n\n${orderSummary}\n\n總計：NT$${total}\n\n感謝您的訂購！`);
+            
+            cart = {};
+            menuData.forEach(item => {
+                const qtyElement = document.getElementById(`qty-${item.id}`);
+                if (qtyElement) qtyElement.textContent = '0';
+            });
+            updateCart();
+            toggleCart();
+        }
+
+        renderMenu();
+    </script>
+</body>
+</html>
